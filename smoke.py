@@ -2,7 +2,8 @@
 import json
 import sys
 import time
-from urllib.error import HTTPError, URLError
+from http.client import HTTPException
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 
@@ -13,19 +14,30 @@ def get_json(base, path, method="GET", payload=None):
         return response.status, json.loads(response.read())
 
 
-def smoke(base):
-    # Espera limitada para startup do container: até 30s.
-    deadline = time.monotonic() + 30
+def wait_until_ready(base, timeout=30, retry_delay=1):
+    # O proxy Docker pode aceitar a conexão antes de o processo escutar.
+    # Retry somente dos checks idempotentes: POST nunca é repetido.
+    deadline = time.monotonic() + timeout
+    attempt = 0
     while True:
+        attempt += 1
         try:
-            assert get_json(base, "/healthz") == (200, {"status": "healthy"})
+            if get_json(base, "/healthz") != (200, {"status": "healthy"}):
+                raise ValueError("liveness inesperada")
             code, ready = get_json(base, "/readyz")
-            assert code == 200 and ready["status"] == "ready"
-            break
-        except (URLError, HTTPError, AssertionError):
-            if time.monotonic() >= deadline:
-                raise
-            time.sleep(1)
+            if code != 200 or not isinstance(ready, dict) or ready.get("status") != "ready":
+                raise ValueError("readiness inesperada")
+            return
+        except (OSError, URLError, HTTPException, ValueError) as error:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise RuntimeError("Serviço não ficou pronto dentro do prazo") from error
+            print(f"Aguardando serviço (tentativa {attempt}): {type(error).__name__}", flush=True)
+            time.sleep(min(retry_delay, remaining))
+
+
+def smoke(base):
+    wait_until_ready(base)
     print("PASS /healthz — processo saudável", flush=True)
     print("PASS /readyz — SQLite pronto", flush=True)
     code, release = get_json(base, "/api/release")

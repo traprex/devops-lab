@@ -4,10 +4,12 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from server import Config, create_server
+from smoke import wait_until_ready
 
 
 class ServerTests(unittest.TestCase):
@@ -115,6 +117,24 @@ class ServerTests(unittest.TestCase):
                 self.assertEqual(response.status, 200)
                 self.assertIn(fragment, response.read())
         self.assertEqual(self.request("/unknown")[0], 404)
+
+
+class StartupTests(unittest.TestCase):
+    def test_retry_connection_reset_then_ready(self):
+        with patch("smoke.get_json", side_effect=[
+            ConnectionResetError(104, "Connection reset by peer"),
+            (200, {"status": "healthy"}),
+            (200, {"status": "starting"}),
+            (200, {"status": "healthy"}),
+            (200, {"status": "ready"}),
+        ]) as request:
+            wait_until_ready("http://127.0.0.1:8080", retry_delay=0)
+            self.assertEqual(request.call_count, 5)
+
+    def test_startup_failure_is_bounded(self):
+        with patch("smoke.get_json", side_effect=ConnectionRefusedError):
+            with self.assertRaises(RuntimeError):
+                wait_until_ready("http://127.0.0.1:8080", timeout=0)
 
 
 if __name__ == "__main__":
