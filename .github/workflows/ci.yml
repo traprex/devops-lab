@@ -1,0 +1,44 @@
+name: DevOps Lab CI
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: devops-lab-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Testes de integração HTTP
+        run: python -m unittest -v test_server.py
+      - name: Build da imagem Docker
+        run: docker build --pull --build-arg GIT_SHA="$GITHUB_SHA" -t devops-lab:ci .
+      - name: Iniciar container isolado
+        run: |
+          docker run --detach --name devops-lab-ci \
+            --read-only \
+            --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m \
+            --tmpfs /data:rw,noexec,nosuid,nodev,size=32m,uid=10001,gid=10001 \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            -p 127.0.0.1:8080:8080 \
+            devops-lab:ci
+      - name: Smoke test do container
+        run: python smoke.py http://127.0.0.1:8080
+      - name: Logs e limpeza
+        if: always()
+        run: |
+          docker logs devops-lab-ci || true
+          docker rm -f devops-lab-ci || true
