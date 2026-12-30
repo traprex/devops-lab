@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <meta name="description" content="DevOps Lab da TrapRex: laboratório de CI, Docker, testes de integração e observabilidade.">
+  <title>DevOps Lab · TrapRex Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">∆</span><span>DevOps <b>Lab</b><small>TRAPREX · ENGINEERING</small></span></a>
+    <nav aria-label="Código e pipeline"><a class="link-muted" href="https://github.com/traprex/devops-lab" target="_blank" rel="noopener noreferrer">Repositório ↗</a><a class="actions" href="https://github.com/traprex/devops-lab/actions" target="_blank" rel="noopener noreferrer"><span>◆</span> CI real ↗</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div><div class="eyebrow"><i></i> SOFTWARE DELIVERY / CI ENGINEERING</div><h1>Da alteração<br>à <em>confiança.</em></h1><p>Veja como código, testes, containers e verificações de saúde formam uma esteira de integração contínua.</p></div>
+      <aside class="terminal-preview" aria-label="Resumo técnico"><span class="terminal-bar"><i></i><i></i><i></i> devops-lab / main</span><pre><span class="dim">$</span> git push origin main
+<span class="dim">›</span> testes de integração HTTP
+<span class="dim">›</span> docker build --pull
+<span class="dim">›</span> smoke /healthz /readyz
+<span class="green">✓</span> pipeline verificado</pre><div class="terminal-foot"><span>PYTHON 3.12</span><span>DOCKER</span><span>CI</span></div></aside>
+    </section>
+    <div class="simulation-notice" role="note"><span class="notice-symbol">ⓘ</span><div><strong>Laboratório visual — logs e tempos simulados.</strong> Os botões nesta página não executam comandos, não disparam GitHub Actions e não fazem deploy real. O repositório contém a aplicação, os testes, o Dockerfile e a configuração CI funcional.</div></div>
+    <section class="panel pipeline-panel" aria-labelledby="pipeline-heading">
+      <div class="panel-title"><div><div class="kicker">01 / PIPELINE</div><h2 id="pipeline-heading">Esteira de integração</h2><p>Escolha um cenário e acompanhe as etapas. Falhas interrompem a sequência.</p></div><span class="pill" id="pipeline-status" aria-live="polite"><i></i> Aguardando</span></div>
+      <div class="controls">
+        <div class="scenario"><label for="scenario">CENÁRIO SIMULADO</label><select id="scenario"><option value="success">Tudo aprovado</option><option value="test-fail">Falha nos testes</option><option value="build-fail">Falha no build</option><option value="smoke-fail">Falha no health check</option></select></div>
+        <button type="button" id="run" class="primary">▶ Iniciar simulação</button><button type="button" id="cancel" class="secondary" disabled>Cancelar</button>
+      </div>
+      <div class="stages" aria-label="Etapas da integração contínua">
+        <article class="stage" id="stage-0" data-state="pending"><div class="stage-top"><span class="stage-icon">↧</span><span class="stage-index">01</span></div><h3>Checkout</h3><p>Obter o código e fixar o commit.</p><div class="stage-status">⏳ Aguardando</div></article>
+        <article class="stage" id="stage-1" data-state="pending"><div class="stage-top"><span class="stage-icon">✓</span><span class="stage-index">02</span></div><h3>Testes</h3><p>Testar HTTP e persistência SQLite.</p><div class="stage-status">⏳ Aguardando</div></article>
+        <article class="stage" id="stage-2" data-state="pending"><div class="stage-top"><span class="stage-icon">▣</span><span class="stage-index">03</span></div><h3>Build Docker</h3><p>Criar imagem e executar sem root.</p><div class="stage-status">⏳ Aguardando</div></article>
+        <article class="stage" id="stage-3" data-state="pending"><div class="stage-top"><span class="stage-icon">↗</span><span class="stage-index">04</span></div><h3>Smoke test</h3><p>Validar liveness, readiness e HTTP.</p><div class="stage-status">⏳ Aguardando</div></article>
+      </div>
+      <div class="progress" role="progressbar" aria-label="Progresso das etapas" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0" id="progress"><span id="progress-fill"></span></div>
+      <div class="pipeline-metrics"><div><span>APROVADAS</span><strong id="passed">0 / 4</strong></div><div><span>RESULTADO</span><strong id="result">—</strong></div><div><span>TEMPO SIMULADO</span><strong id="duration">0.0 s</strong></div><div><span>ORIGEM</span><strong>DEMO</strong></div></div>
+    </section>
+    <section class="main-grid">
+      <article class="panel log-panel" aria-labelledby="log-heading">
+        <div class="panel-title"><div><div class="kicker">02 / LOGS</div><h2 id="log-heading">Console da pipeline</h2></div><span class="badge">SIMULADO</span></div>
+        <div class="console-head"><span class="terminal-lights"><i></i><i></i><i></i></span><span>stdout · somente exemplo</span><button id="clear-logs" type="button" class="tiny">Limpar</button></div>
+        <div class="console" id="log" tabindex="0" role="log" aria-live="polite" aria-label="Logs sintéticos">
+          <p><span class="log-time">[00:00]</span> <span class="log-info">[info]</span> Pronto. Inicie a simulação para executar uma sequência de exemplo.</p>
+        </div>
+        <p class="fineprint">Estes logs são sintéticos, gerados no navegador. Para ver a saída verdadeira, abra <a href="https://github.com/traprex/devops-lab/actions" target="_blank" rel="noopener noreferrer">GitHub Actions ↗</a>.</p>
+      </article>
+      <article class="panel health-panel" aria-labelledby="health-heading">
+        <div class="panel-title"><div><div class="kicker">03 / OBSERVABILIDADE</div><h2 id="health-heading">Saúde do serviço</h2></div><span class="badge" id="api-mode">API LOCAL</span></div>
+        <p>Os endpoints abaixo existem no servidor Python. No GitHub Pages este painel documenta o contrato sem fabricar resultados.</p>
+        <div class="endpoint"><div><code>GET /healthz</code><p>Processo ativo (liveness).</p></div><span id="health-status" class="check">Não consultado</span></div>
+        <div class="endpoint"><div><code>GET /readyz</code><p>SQLite disponível (readiness).</p></div><span id="ready-status" class="check">Não consultado</span></div>
+        <div class="endpoint"><div><code>GET /api/release</code><p>Versão, commit e uptime.</p></div><span id="release-status" class="check">Não consultado</span></div>
+        <div id="api-message" role="status" class="api-message">Execute <code>python server.py</code> para testar o serviço local.</div>
+        <div class="local-buttons"><button type="button" id="probe" class="secondary" disabled>Verificar serviço local</button><button type="button" id="record" class="secondary" disabled>Registrar resultado simulado</button></div>
+        <div id="stored-run" aria-live="polite"></div>
+      </article>
+    </section>
+    <section class="architecture" aria-label="Práticas aplicadas">
+      <article><span class="arch-icon">01</span><h3>Integração contínua</h3><p>Checkout, testes HTTP, build da imagem e smoke test em workflow GitHub Actions.</p></article>
+      <article><span class="arch-icon">02</span><h3>Container isolado</h3><p>Usuário não root, filesystem read-only, capabilities removidas e volume dedicado.</p></article>
+      <article><span class="arch-icon">03</span><h3>Checks separados</h3><p>Readiness verifica o banco; liveness confirma que o processo continua ativo.</p></article>
+    </section>
+    <footer><span>TRAPREX LABS · PROJETO EDUCACIONAL</span><span>Python • SQLite • Docker • GitHub Actions</span></footer>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

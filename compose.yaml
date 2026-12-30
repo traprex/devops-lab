@@ -1,0 +1,20 @@
+services:
+  lab:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m
+    volumes:
+      - lab-data:/data
+    environment:
+      DB_PATH: /data/lab.sqlite3
+    restart: "no"
+
+volumes:
+  lab-data:
